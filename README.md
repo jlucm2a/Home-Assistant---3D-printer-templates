@@ -20,5 +20,5 @@ Home Assistant streamline 3D printer templates
   -  Préchauffage Imprimante 3D Moonraker (script.txt)
 
   screenshots
-
-  <img width="510" height="810" alt="image" src="https://github.com/jlucm2a/Home-Assistant---3D-printer-templates/images/voron24nm.jpg" />
+  
+  ![voron2.4nevermore](/images/voron24nm.png")
