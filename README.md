@@ -18,3 +18,7 @@ Home Assistant streamline 3D printer templates
   
   needed scripts : 
   -  Préchauffage Imprimante 3D Moonraker (script.txt)
+
+  screenshots
+
+  <img width="510" height="810" alt="image" src="https://github.com/user-attachments/assets/dc835e6c-0250-478f-ab13-8dcd7fba6661" />
