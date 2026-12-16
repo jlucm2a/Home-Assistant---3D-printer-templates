@@ -1,0 +1,1999 @@
+## V 0.0.1
+##  - initial release
+## V 0.0.2
+##  - changed visibility for unknown 'sensors'
+##  - added screen temp
+##  - added octoprint template
+
+section_imprimante_3D_octoprint:
+  # needed add-ons :
+  #  moonraker
+  #  mushroom
+  #  streamline-card
+  #  button-card
+  #  entity-progress-card
+  #  card-mod
+  # needed scripts : 
+  #  Préchauffage Imprimante 3D Moonraker (fichier joint)
+  card:
+    type: vertical-stack
+    cards:
+      # header
+      - type: heading
+        heading: '[[printer_name]]'
+        heading_style: title
+      # section power et préchauffage  
+      - type: horizontal-stack
+        cards:
+          # power on/off 
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: switch.[[switch_name]]
+                state_not: "unknown"          
+            entity: switch.[[switch_name]]
+            icon: mdi:power
+            card_mod:
+              style:
+                ha-tile-icon$: |
+                  .container::before {
+                    background-color: transparent !important;
+                    opacity: 0 !important;
+                  } 
+                .: |
+                  ha-card {
+                    padding: 0px 0px !important;
+                  }
+                  ha-tile-icon {
+                    --tile-icon-size: 30px;
+                    --mdc-icon-size: 24px;
+                    margin-top: -10px !important;
+                    margin-bottom: -5px !important;
+                  }  
+                  ha-tile-info, mushroom-state-info {
+                    margin-top: -10px !important;
+                    margin-bottom: -10px !important;
+                    padding: 0px !important;
+                    line-height: 1.1 !important;
+                  }
+            tap_action:
+              action: none
+            color: >-
+              {% set v = states(entity) %} {% if v == 'off' %} red {% else %}
+              green {% endif %}
+            features_position: bottom
+            multiline_secondary: false
+            vertical: true
+          #  enregy watts   
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[switch_name]]_energy_power
+                state_not: "unknown"                    
+            entity: sensor.[[switch_name]]_energy_power
+            primary: '{{ states(entity) }} W'
+            icon: mdi:flash
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 30px;
+                  --mdc-icon-size: 24px;
+                  margin-top: -10px !important;
+                  margin-bottom: -5px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-top: -10px !important;
+                  margin-bottom: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            color: >-
+              {% set v = states(entity) %} {% if v == 'off' %} disabled {% else
+              %} green {% endif %}
+            tap_action:
+              action: more-info
+            features_position: bottom
+            multiline_secondary: false
+            vertical: true
+          # voltage  
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[switch_name]]_energy_voltage
+                state_not: "unknown"                                
+            entity: sensor.[[switch_name]]_energy_voltage
+            primary: '{{ states(entity) }} V'
+            icon: mdi:sine-wave
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 30px;
+                  --mdc-icon-size: 24px;
+                  margin-top: -10px !important;
+                  margin-bottom: -5px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-top: -10px !important;
+                  margin-bottom: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            tap_action:
+              action: none
+            color: >-
+              {% set v = states(entity) %} {% if v == 'off' %} disabled {% else
+              %} green {% endif %}
+            features_position: bottom
+            multiline_secondary: false
+            vertical: true
+          # amperage  
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[switch_name]]_energy_current
+                state_not: "unknown"                    
+            entity: sensor.[[switch_name]]_energy_current
+            primary: '{{ states(entity) }} A'
+            icon: mdi:current-ac
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 30px;
+                  --mdc-icon-size: 24px;
+                  margin-top: -10px !important;
+                  margin-bottom: -5px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-top: -10px !important;
+                  margin-bottom: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            tap_action:
+              action: none
+            color: >-
+              {% set v = states(entity) %} {% if v == 'off' %} disabled {% else
+              %} green {% endif %}
+            features_position: bottom
+            multiline_secondary: false
+            vertical: true
+          # préchaufage ABS only - utilise un script : script.prechauffage_imprimante_3d_moonraker
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[printer_prefix]]_[[enclosure_temp_name]]
+                state_not: "unkwown"
+            #entity: input_boolean.[[printer_prefix]]_preheat
+            primary: >-
+              {{ 'Cool' if
+              states('number.[[printer_prefix]]_bed_target') | int(0)
+              > 0 else 'ABS' }}
+            icon: >-
+              {{ 'mdi:thermometer-off' if
+              states('number.[[printer_prefix]]_bed_target') | int(0)
+              > 0 else 'mdi:thermometer-high' }}
+            features_position: bottom
+            multiline_secondary: false
+            vertical: true
+            tap_action:
+              action: perform-action
+              perform_action: script.prechauffage_imprimante_3d_moonraker
+              data:
+                printer: '[[printer_prefix]]'
+                nozzle_temp: 255
+                bed_temp: 110
+            color: >-
+              {% set v =
+              states('sensor.[[printer_prefix]]_[[enclosure_temp_name]]') |
+              int(0) | default(0) %} {% if v < 20 %}
+                blue 
+              {% elif v < 30 %}
+                green
+              {% elif v < 40 %}
+                orange
+              {% else %}
+                red
+              {% endif %}
+            icon_tap_action:
+              action: perform-action
+              perform_action: script.prechauffage_imprimante_3d_moonraker
+              data:
+                printer: '[[printer_prefix]]'
+                nozzle_temp: 255
+                bed_temp: 110
+            card_mod:
+              style:
+                ha-tile-icon$: |
+                  .container::before {
+                    background-color: transparent !important;
+                    opacity: 0 !important;
+                  } 
+                .: |
+                  ha-card {
+                    padding: 0px 0px !important;
+                  }
+                  ha-tile-icon {
+                    --tile-icon-size: 30px;
+                    --mdc-icon-size: 24px;
+                    margin-top: -10px !important;
+                    margin-bottom: -5px !important;
+                  }  
+                  ha-tile-info, mushroom-state-info {
+                    margin-top: -10px !important;
+                    margin-bottom: -10px !important;
+                    padding: 0px !important;
+                    line-height: 1.1 !important;
+                  }     
+      # progression impression / état de l'imprimante
+      - type: custom:entity-progress-card-template
+        entity: sensor.[[printer_prefix]]_job_percentage
+        icon: mdi:washing-machine
+        name: >-
+          {% if is_state('sensor.[[printer_prefix]]_current_state',
+          'printing') %}
+            {{ states('sensor.[[printer_prefix]]_current_file') }}
+          {% else %}
+            {{ states('sensor.[[printer_prefix]]_current_state') }}
+          {% endif %}  
+        secondary: '{{ states(entity) }} %'
+        percent: '{{ states(entity) }}'
+        force_circular_background: false
+        grid_options:
+          columns: 12
+      # affichage camera    
+      - show_state: true
+        show_name: false
+        camera_view: auto
+        fit_mode: cover  
+        type: picture-entity
+        entity: camera.[[printer_prefix]]_[[camera_name]]
+      # actions durant l'impression (masqué au repos)        
+      - type: horizontal-stack
+        visibility:
+          - condition: state
+            entity: sensor.[[printer_prefix]]_current_state
+            state: printing
+        cards:
+          # resume print
+          - type: custom:button-card
+            entity: button.[[printer_prefix]]_resume_job
+            name: resume
+            section_mode: true
+            icon_color: >-
+              {{ black if
+              is_state('sensor.[[printer_prefix]]_current_state',
+              'printing') else 'disabled' }}
+            grid_options:
+              rows: 1
+              columns: 3
+          # pause print    
+          - type: custom:button-card
+            entity: button.[[printer_prefix]]_pause_job
+            name: pause
+            icon_color: >-
+              {{ black if
+              is_state('sensor.[[printer_prefix]]_current_state',
+              'printing') else 'disabled' }}
+            section_mode: true
+            grid_options:
+              rows: 1
+              columns: 3
+          # cancel print    
+          - type: custom:button-card
+            entity: button.[[printer_prefix]]_cancel_job
+            name: Cancel
+            icon_color: >-
+              {{ orange if
+              is_state('sensor.[[printer_prefix]]_current_state',
+              'printing') else 'disabled' }}
+            section_mode: true
+            grid_options:
+              rows: 1
+              columns: 3
+          # emergency stop    
+          - type: custom:button-card
+            entity: button.[[printer_prefix]]_restart_octoprint
+            name: Stop
+            icon_color: >-
+              {{ red if
+              is_state('sensor.[[printer_prefix]]_current_state',
+              'printing') else 'disabled' }}
+            section_mode: true
+            grid_options:
+              rows: 1
+              columns: 3
+        grid_options:
+          rows: 1
+      # avancement de l'impression (visible uniquement pendant l'impression)    
+      - type: horizontal-stack
+        visibility:
+          - condition: state
+            entity: sensor.[[printer_prefix]]_current_state
+            state: printing
+        cards:
+          # ETA
+          - type: custom:mushroom-template-card
+            entity: sensor.[[printer_prefix]]_print_estimated_finish_time
+            primary: ETA
+            secondary: '{{ states(entity) }}'
+            icon: mdi:timer
+            icon_color: >-
+              {{ black if
+              is_state('sensor.[[printer_prefix]]_current_state',
+              'printing') else 'disabled' }}
+          # Duration    
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[printer_prefix]]_print_duration
+                state_not: "unkwown"
+            entity: sensor.[[printer_prefix]]_print_duration
+            primary: Durée
+            secondary: >-
+              {{ states(entity) '/'
+              states('sensor.[[printer_prefix]]_print_projected_total_duration'
+              }}
+            icon: mdi:timelapse
+            icon_color: >-
+              {{ black if
+              is_state('sensor.[[printer_prefix]]_current_state',
+              'printing') else 'disabled' }}
+          # Layers    
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[printer_prefix]]_current_layer
+                state_not: "unkwown"
+            entity: sensor.[[printer_prefix]]_current_layer
+            primary: Layers
+            secondary: >-
+              {{ state(entity) '/'
+              state('sensor.[[printer_prefix]]_total_layer') }}
+            icon: mdi:layers-triple
+            icon_color: >-
+              {{ black if
+              is_state('sensor.[[printer_prefix]]_current_state',
+              'printing') else 'disabled' }}
+      # Températures 1        
+      - type: horizontal-stack
+        cards:
+          # Bed 
+          - type: custom:mushroom-template-card
+            entity: number.[[printer_prefix]]_target_bed_temp
+            primary: >-
+              {{ states('sensor.[[printer_prefix]]_actual_bed_temp') |
+              float(0) | round(1) }} °C
+            secondary: '{{ states(entity) | float(0) | round(1) }} °C'
+            icon: mdi:radiator
+            icon_color: >-
+              {% set v =
+              states('sensor.[[printer_prefix]]_actual_bed_temp') |
+              float(0) | default(0) %} {% if v < 20.0 %}
+                blue 
+              {% elif v < 50.0 %}
+                green
+              {% elif v < 100.0 %}
+                orange
+              {% else %}
+                red
+              {% endif %} 
+            tap_action:
+              action: more-info
+           # Extruder   
+          - type: custom:mushroom-template-card
+            entity: number.[[printer_prefix]]_target_tool0_temp
+            primary: >-
+              {{
+              states('sensor.[[printer_prefix]]_actual_tool0_temp')
+              | float(0) | round(1) }} °C
+            secondary: '{{ states(entity) | float(0) | round(1) }} °C'
+            icon: mdi:printer-3d-nozzle
+            icon_color: >-
+              {% set v =
+              states('sensor.[[printer_prefix]]_actual_tool0_temp')
+              | float(0) | default(0) %} {% if v < 20.0 %}
+                blue 
+              {% elif v < 70.0 %}
+                green
+              {% elif v < 150.0 %}
+                orange
+              {% else %}
+                red
+              {% endif %} 
+            tap_action:
+              action: more-info
+          # Enclosure
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[printer_prefix]]_[[enclosure_temp_name]]
+                state_not: "unkwown"
+            entity: sensor.[[printer_prefix]]_[[enclosure_temp_name]]
+            primary: >-
+              {{ states('sensor.[[printer_prefix]]_[[enclosure_temp_name]]') |
+              float(0) | round(1) }} °C
+            icon: mdi:home-thermometer
+            tap_action:
+              action: none
+            color: >-
+              {% set v =
+              states('sensor.[[printer_prefix]]_[[enclosure_temp_name]]') |
+              float(0) | default(0) %} {% if v < 20.0 %}
+                blue 
+              {% elif v < 30.0 %}
+                green
+              {% elif v < 40.0 %}
+                orange
+              {% else %}
+                red
+              {% endif %}
+            features_position: bottom
+      # Temperature #2 probablement à modifier      
+      - type: horizontal-stack
+        cards:
+          # mcu can temp
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[printer_prefix]]_[[mcu_can_temp]]
+                state_not: "unknown"          
+            entity: sensor.[[printer_prefix]]_[[mcu_can_temp]]
+            primary: >-
+              {{ states(entity) |
+              float(0) | round(1) }} °C
+            secondary: CAN
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 30px;
+                  --mdc-icon-size: 24px;
+                  margin-left: -10px !important;
+                  margin-bottom: 0px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-left: -8px !important;
+                  margin-right: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            icon: mdi:chip
+            tap_action:
+              action: none
+            color: >-
+              {% set v = states(entity) | float(0) | default(0) %} {% if v <
+              20.0 %}
+                blue 
+              {% elif v < 50.0 %}
+                green
+              {% elif v < 60.0 %}
+                orange
+              {% else %}
+                red
+              {% endif %} 
+            features_position: bottom
+            multiline_secondary: false
+          # mcu pi temp
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[printer_prefix]]_[[mcu_pi_temp]]
+                state_not: "unknown"          
+            entity: sensor.[[printer_prefix]]_[[mcu_pi_temp]]
+            primary: >-
+              {{ states(entity) |
+              float(0) | round(1) }}  °C
+            secondary: PI
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 32px;
+                  --mdc-icon-size: 24px;
+                  margin-left: -10px !important;
+                  margin-bottom: 0px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-left: -8px !important;
+                  margin-right: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            icon: mdi:raspberry-pi
+            icon_color: >-
+              {% set v = states(entity) | float(0) | default(0) %} {% if v <
+              20.0 %}
+                blue 
+              {% elif v < 50.0 %}
+                green
+              {% elif v < 60.0 %}
+                orange
+              {% else %}
+                red
+              {% endif %} 
+            tap_action:
+              action: none
+          # main mcu temp    
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[printer_prefix]]_[[mcu_temp]]
+                state_not: "unknown"          
+            entity: sensor.[[printer_prefix]]_[[mcu_temp]]
+            primary: >-
+              {{ states(entity) |
+              float(0) | round(1) }} °C
+            secondary: Mcu
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 32px;
+                  --mdc-icon-size: 24px;
+                  margin-left: -10px !important;  
+                  margin-bottom: 0px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-left: -8px !important;
+                  margin-right: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            icon: mdi:cpu-64-bit
+            icon_color: >-
+              {% set v = states(entity) | float(0) | default(0) %} {% if v <
+              20.0 %}
+                blue 
+              {% elif v < 50.0 %}
+                green
+              {% elif v < 60.0 %}
+                orange
+              {% else %}
+                red
+              {% endif %} 
+            tap_action:
+              action: none
+          # screen mcu temp    
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[printer_prefix]]_[[screen_temp]]
+                state_not: "unknown"                    
+            entity: sensor.[[printer_prefix]]_[[screen_temp]]
+            primary: >-
+              {{ states(entity) |
+              float(0) | round(1) }} °C
+            secondary: Screen
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 32px;
+                  --mdc-icon-size: 24px;
+                  margin-left: -10px !important;  
+                  margin-bottom: 0px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-left: -8px !important;
+                  margin-right: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            icon: mdi:monitor
+            icon_color: >-
+              {% set v = states(entity) | float(0) | default(0) %} {% if v <
+              20.0 %}
+                blue 
+              {% elif v < 50.0 %}
+                green
+              {% elif v < 60.0 %}
+                orange
+              {% else %}
+                red
+              {% endif %} 
+            tap_action:
+              action: none    
+          # head environmental temp    
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[printer_prefix]]_[[head_temp]]
+                state_not: "unknown"          
+            entity: sensor.[[printer_prefix]]_[[head_temp]]
+            primary: >-
+              {{ states(entity) |
+              float(0) | round(1) }} °C
+            secondary: Head
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 32px;
+                  --mdc-icon-size: 24px;
+                  margin-left: -10px !important;
+                  margin-bottom: 0px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-left: -8px !important;
+                  margin-right: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            icon: mdi:printer-3d-nozzle-heat-outline
+            icon_color: >-
+              {% set v = states(entity) | float(0) | default(0) %} {% if v <
+              20.0 %}
+                blue 
+              {% elif v < 50.0 %}
+                green
+              {% elif v < 60.0 %}
+                orange
+              {% else %}
+                red
+              {% endif %} 
+            tap_action:
+              action: none
+      # Panneau Ventilation        
+      - type: horizontal-stack 
+        cards:
+          # nevermore
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[printer_prefix]]_[[nevermore_fan]]
+                state_not: "unknown"
+            entity: sensor.[[printer_prefix]]_[[nevermore_fan]]
+            primary: '{{ states(entity) }} %'
+            secondary: Nevermore
+            icon: mdi:fan
+            tap_action:
+              action: none
+            icon_color: >-
+              {% set p =
+              states('sensor.[[printer_prefix]]_current_state') %}  
+              {% set v = states(entity) | float(0) | default(0) %}  {% if v < 10
+              %} 
+                {% if p == 'printing' %} 
+                  red
+                {% else %} 
+                  gray 
+                {% endif %}  
+              {% elif v < 20 %} 
+                orange 
+              {% else %} 
+                green 
+              {% endif %}
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 30px;
+                  --mdc-icon-size: 24px;
+                  margin-left: -10px !important;
+                  margin-bottom: 0px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-left: -8px !important;
+                  margin-right: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            features_position: bottom
+            multiline_secondary: true
+          # can fan  
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[printer_prefix]]_[[can_fan]]
+                state_not: "unknown"
+            entity: sensor.[[printer_prefix]]_[[can_fan]]
+            primary: '{{ states(entity) }} %'
+            secondary: Can
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 30px;
+                  --mdc-icon-size: 24px;
+                  margin-left: -10px !important;
+                  margin-bottom: 0px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-left: -8px !important;
+                  margin-right: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            icon: mdi:fan
+            tap_action:
+              action: none
+            icon_color: >-
+              {% set p =
+              states('sensor.[[printer_prefix]]_current_state') %}  
+              {% set v = states(entity) | float(0) | default(0) %}  {% if v < 10
+              %} 
+                {% if p == 'printing' %} 
+                  red
+                {% else %} 
+                  gray 
+                {% endif %}  
+              {% elif v < 20 %} 
+                orange 
+              {% else %} 
+                green 
+              {% endif %}
+            features_position: bottom
+            multiline_secondary: false
+          # Controler fan  
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[printer_prefix]]_[[controler_fan]]
+                state_not: "unknown"
+            entity: sensor.[[printer_prefix]]_[[controler_fan]]
+            primary: '{{ states(entity) }} %'
+            secondary: Controler
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 30px;
+                  --mdc-icon-size: 24px;
+                  margin-left: -10px !important;
+                  margin-bottom: 0px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-left: -8px !important;
+                  margin-right: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            icon: mdi:fan
+            tap_action:
+              action: none
+            icon_color: >-
+              {% set p =
+              states('sensor.[[printer_prefix]]_current_state') %}  
+              {% set v = states(entity) | float(0) | default(0) %}  {% if v < 10
+              %} 
+                {% if p == 'printing' %} 
+                  red
+                {% else %} 
+                  gray 
+                {% endif %}  
+              {% elif v < 20 %} 
+                orange 
+              {% else %} 
+                green 
+              {% endif %}
+            features_position: bottom
+            multiline_secondary: false
+          # HotEnd Fan  
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[printer_prefix]]_hotend_fan]
+                state_not: "unknown"
+            entity: sensor.[[printer_prefix]]_hotend_fan
+            primary: '{{ states(entity) }} %'
+            secondary: HotEnd
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 30px;
+                  --mdc-icon-size: 24px;
+                  margin-left: -10px !important;
+                  margin-bottom: 0px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-left: -8px !important;
+                  margin-right: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            icon: mdi:fan
+            tap_action:
+              action: none
+            icon_color: >-
+              {% set p =
+              states('sensor.[[printer_prefix]]_current_state') %}  
+              {% set v = states(entity) | float(0) | default(0) %}  {% if v < 10
+              %} 
+                {% if p == 'printing' %} 
+                  red
+                {% else %} 
+                  gray 
+                {% endif %}  
+              {% elif v < 20 %} 
+                orange 
+              {% else %} 
+                green 
+              {% endif %}
+            features_position: bottom
+            multiline_secondary: true
+      # fan restants et leds
+      - type: horizontal-stack
+        cards:
+          # part fan fan  
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[printer_prefix]]_fan_speed]
+                state_not: "unknown"
+            entity: number.[[printer_prefix]]_fan_speed
+            primary: '{{ states(''sensor.[[printer_prefix]]_fan_speed'') }} %'
+            secondary: Part Fan
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 30px;
+                  --mdc-icon-size: 24px;
+                  margin-top: 0px !important;
+                  margin-bottom: 0px !important;
+                  margin-left: -10px !important;
+                  margin-bottom: 0px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-left: -8px !important;
+                  margin-bottom: 0px !important;
+                  margin-top: -10px !important;
+                  margin-bottom: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            icon: mdi:fan
+            tap_action:
+              action: none
+            color: >-
+              icon_color: >- {% set p =
+              states('sensor.[[printer_prefix]]_current_state') %}  
+              {% set v = states(entity) | float(0) | default(0) %}  {% if v < 10
+              %} 
+                {% if p == 'printing' %} 
+                  red
+                {% else %} 
+                  gray 
+                {% endif %}  
+              {% elif v < 20 %} 
+                orange 
+              {% else %} 
+                green 
+              {% endif %}
+            features_position: bottom
+            multiline_secondary: true
+          # neopixel enclosure  
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: light.[[printer_prefix]]_[[neopixel_enclosure]]
+                state_not: "unknown"
+            entity: light.[[printer_prefix]]_[[neopixel_enclosure]]
+            primary: '{{ states(entity) }}'
+            secondary: Enclosure
+            icon: mdi:led-on
+            color: >-
+              {% set v = states(entity) %} {% if v == 'on' %} yellow {% else %}
+              gray {% endif %}
+            vertical: false
+            features_position: bottom
+            card_mod:
+              style:
+                ha-tile-icon$: |
+                  .container::before {
+                    background-color: transparent !important;
+                    opacity: 0 !important;
+                  } 
+                .: |
+                  ha-card {
+                    padding: 0px 0px !important;
+                  }
+                  ha-tile-icon {
+                    margin-top: 0px !important;
+                    margin-bottom: 0px !important;
+                    margin-left: -10px !important;
+                    margin-bottom: 0px !important;
+                  }  
+                  ha-tile-info, mushroom-state-info {
+                    margin-left: -8px !important;
+                    margin-bottom: 0px !important;
+                    margin-top: -10px !important;
+                    margin-bottom: -10px !important;
+                  }
+          # neopixel ecran          
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: light.[[printer_prefix]]_[[neopixel_screen]]
+                state_not: "unknown"
+            entity: light.[[printer_prefix]]_[[neopixel_screen]]
+            icon: mdi:monitor
+            primary: '{{ states(entity) }}'
+            secondary: Screen
+            color: >-
+              {% set v = states(entity) %} {% if v == 'on' %} yellow {% else %}
+              gray {% endif %}
+            vertical: false
+            features_position: bottom
+            card_mod:
+              style:
+                ha-tile-icon$: |
+                  .container::before {
+                    background-color: transparent !important;
+                    opacity: 0 !important;
+                  } 
+                .: |
+                  ha-card {
+                    padding: 0px 0px !important;
+                  }
+                  ha-tile-icon {
+                    --tile-icon-size: 30px;
+                    --mdc-icon-size: 24px;
+                    margin-left: -10px !important;
+                    margin-bottom: 0px !important;
+                    margin-top: -5px !important;
+                    margin-bottom: -5px !important;
+                  }  
+                  ha-tile-info, mushroom-state-info {
+                    margin-left: -8px !important;
+                    margin-bottom: 0px !important;
+                    margin-top: -10px !important;
+                    margin-bottom: -10px !important;
+                    padding: 0px !important;
+                    line-height: 1.1 !important;
+                  }
+          # neopixel toolhead          
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: light.[[printer_prefix]]_[[neopixel_toolhead]]
+                state_not: "unknown"
+            entity: light.[[printer_prefix]]_[[neopixel_toolhead]]
+            primary: '{{ states(entity) }}'
+            secondary: Head
+            icon: mdi:tooltip
+            color: >-
+              {% set v = states(entity) %} {% if v == 'on' %} yellow {% else %}
+              gray {% endif %}
+            vertical: false
+            features_position: bottom
+            card_mod:
+              style:
+                ha-tile-icon$: |
+                  .container::before {
+                    background-color: transparent !important;
+                    opacity: 0 !important;
+                  } 
+                .: |
+                  ha-card {
+                    padding: 0px 0px !important;
+                  }
+                  ha-tile-icon {
+                    --tile-icon-size: 30px;
+                    --mdc-icon-size: 24px;
+                    margin-left: -10px !important;
+                    margin-bottom: 0px !important;
+                    margin-top: -7px !important;
+                    margin-bottom: -5px !important;
+                  }  
+                  ha-tile-info, mushroom-state-info {
+                    margin-left: -8px !important;
+                    margin-bottom: 0px !important;
+                    margin-top: -10px !important;
+                    margin-bottom: -10px !important;
+                    padding: 0px !important;
+                    line-height: 1.1 !important;
+                  }
+    dense_section_placement: false
+    max_columns: 5
+
+    
+section_imprimante_3D_moonraker:
+  # needed add-ons :
+  #  moonraker
+  #  mushroom
+  #  streamline-card
+  #  button-card
+  #  entity-progress-card
+  #  card-mod
+  # needed scripts : 
+  #  Préchauffage Imprimante 3D Moonraker (fichier joint)
+  card:
+    type: vertical-stack
+    cards:
+      # header
+      - type: heading
+        heading: '[[printer_name]]'
+        heading_style: title
+      # section power et préchauffage  
+      - type: horizontal-stack
+        cards:
+          # power on/off 
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: switch.[[switch_name]]
+                state_not: "unknown"          
+            entity: switch.[[switch_name]]
+            icon: mdi:power
+            card_mod:
+              style:
+                ha-tile-icon$: |
+                  .container::before {
+                    background-color: transparent !important;
+                    opacity: 0 !important;
+                  } 
+                .: |
+                  ha-card {
+                    padding: 0px 0px !important;
+                  }
+                  ha-tile-icon {
+                    --tile-icon-size: 30px;
+                    --mdc-icon-size: 24px;
+                    margin-top: -10px !important;
+                    margin-bottom: -5px !important;
+                  }  
+                  ha-tile-info, mushroom-state-info {
+                    margin-top: -10px !important;
+                    margin-bottom: -10px !important;
+                    padding: 0px !important;
+                    line-height: 1.1 !important;
+                  }
+            tap_action:
+              action: none
+            color: >-
+              {% set v = states(entity) %} {% if v == 'off' %} red {% else %}
+              green {% endif %}
+            features_position: bottom
+            multiline_secondary: false
+            vertical: true
+          #  enregy watts   
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[switch_name]]_energy_power
+                state_not: "unknown"                    
+            entity: sensor.[[switch_name]]_energy_power
+            primary: '{{ states(entity) }} W'
+            icon: mdi:flash
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 30px;
+                  --mdc-icon-size: 24px;
+                  margin-top: -10px !important;
+                  margin-bottom: -5px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-top: -10px !important;
+                  margin-bottom: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            color: >-
+              {% set v = states(entity) %} {% if v == 'off' %} disabled {% else
+              %} green {% endif %}
+            tap_action:
+              action: more-info
+            features_position: bottom
+            multiline_secondary: false
+            vertical: true
+          # voltage  
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[switch_name]]_energy_voltage
+                state_not: "unknown"                                
+            entity: sensor.[[switch_name]]_energy_voltage
+            primary: '{{ states(entity) }} V'
+            icon: mdi:sine-wave
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 30px;
+                  --mdc-icon-size: 24px;
+                  margin-top: -10px !important;
+                  margin-bottom: -5px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-top: -10px !important;
+                  margin-bottom: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            tap_action:
+              action: none
+            color: >-
+              {% set v = states(entity) %} {% if v == 'off' %} disabled {% else
+              %} green {% endif %}
+            features_position: bottom
+            multiline_secondary: false
+            vertical: true
+          # amperage  
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[switch_name]]_energy_current
+                state_not: "unknown"                    
+            entity: sensor.[[switch_name]]_energy_current
+            primary: '{{ states(entity) }} A'
+            icon: mdi:current-ac
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 30px;
+                  --mdc-icon-size: 24px;
+                  margin-top: -10px !important;
+                  margin-bottom: -5px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-top: -10px !important;
+                  margin-bottom: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            tap_action:
+              action: none
+            color: >-
+              {% set v = states(entity) %} {% if v == 'off' %} disabled {% else
+              %} green {% endif %}
+            features_position: bottom
+            multiline_secondary: false
+            vertical: true
+          # préchaufage ABS only - utilise un script : script.prechauffage_imprimante_3d_moonraker
+          - type: custom:mushroom-template-card
+            #entity: input_boolean.[[printer_prefix]]_preheat
+            primary: >-
+              {{ 'Cool' if
+              states('number.[[printer_prefix]]_bed_target') | int(0)
+              > 0 else 'ABS' }}
+            icon: >-
+              {{ 'mdi:thermometer-off' if
+              states('number.[[printer_prefix]]_bed_target') | int(0)
+              > 0 else 'mdi:thermometer-high' }}
+            features_position: bottom
+            multiline_secondary: false
+            vertical: true
+            tap_action:
+              action: perform-action
+              perform_action: script.prechauffage_imprimante_3d_moonraker
+              data:
+                printer: '[[printer_prefix]]'
+                nozzle_temp: 255
+                bed_temp: 110
+            color: >-
+              {% set v =
+              states('sensor.[[printer_prefix]]_[[enclosure_temp_name]]') |
+              int(0) | default(0) %} {% if v < 20 %}
+                blue 
+              {% elif v < 30 %}
+                green
+              {% elif v < 40 %}
+                orange
+              {% else %}
+                red
+              {% endif %}
+            icon_tap_action:
+              action: perform-action
+              perform_action: script.prechauffage_imprimante_3d_moonraker
+              data:
+                printer: '[[printer_prefix]]'
+                nozzle_temp: 255
+                bed_temp: 110
+            card_mod:
+              style:
+                ha-tile-icon$: |
+                  .container::before {
+                    background-color: transparent !important;
+                    opacity: 0 !important;
+                  } 
+                .: |
+                  ha-card {
+                    padding: 0px 0px !important;
+                  }
+                  ha-tile-icon {
+                    --tile-icon-size: 30px;
+                    --mdc-icon-size: 24px;
+                    margin-top: -10px !important;
+                    margin-bottom: -5px !important;
+                  }  
+                  ha-tile-info, mushroom-state-info {
+                    margin-top: -10px !important;
+                    margin-bottom: -10px !important;
+                    padding: 0px !important;
+                    line-height: 1.1 !important;
+                  }     
+      # progression impression / état de l'imprimante
+      - type: custom:entity-progress-card-template
+        entity: sensor.[[printer_prefix]]_progress
+        icon: mdi:washing-machine
+        name: >-
+          {% if is_state('sensor.[[printer_prefix]]_printer_state',
+          'printing') %}
+            {{ states('sensor.[[printer_prefix]]_filename') }}
+          {% else %}
+            {{ states('sensor.[[printer_prefix]]_printer_state') }}
+          {% endif %}  
+        secondary: '{{ states(entity) }} %'
+        percent: '{{ states(entity) }}'
+        force_circular_background: false
+        grid_options:
+          columns: 12
+      # affichage camera    
+      - show_state: true
+        show_name: false
+        camera_view: auto
+        fit_mode: cover  
+        type: picture-entity
+        entity: camera.[[printer_prefix]]_[[camera_name]]
+      # actions durant l'impression (masqué au repos)        
+      - type: horizontal-stack
+        visibility:
+          - condition: state
+            entity: sensor.[[printer_prefix]]_printer_state
+            state: printing
+        cards:
+          # resume print
+          - type: custom:button-card
+            entity: button.[[printer_prefix]]_resume_print
+            name: resume
+            section_mode: true
+            icon_color: >-
+              {{ black if
+              is_state('sensor.[[printer_prefix]]_printer_state',
+              'printing') else 'disabled' }}
+            grid_options:
+              rows: 1
+              columns: 3
+          # pause print    
+          - type: custom:button-card
+            entity: button.[[printer_prefix]]_pause_print
+            name: pause
+            icon_color: >-
+              {{ black if
+              is_state('sensor.[[printer_prefix]]_printer_state',
+              'printing') else 'disabled' }}
+            section_mode: true
+            grid_options:
+              rows: 1
+              columns: 3
+          # cancel print    
+          - type: custom:button-card
+            entity: button.[[printer_prefix]]_cancel_print
+            name: Cancel
+            icon_color: >-
+              {{ orange if
+              is_state('sensor.[[printer_prefix]]_printer_state',
+              'printing') else 'disabled' }}
+            section_mode: true
+            grid_options:
+              rows: 1
+              columns: 3
+          # emergency stop    
+          - type: custom:button-card
+            entity: button.[[printer_prefix]]_emergency_stop
+            name: Stop
+            icon_color: >-
+              {{ red if
+              is_state('sensor.[[printer_prefix]]_printer_state',
+              'printing') else 'disabled' }}
+            section_mode: true
+            grid_options:
+              rows: 1
+              columns: 3
+        grid_options:
+          rows: 1
+      # avancement de l'impression (visible uniquement pendant l'impression)    
+      - type: horizontal-stack
+        visibility:
+          - condition: state
+            entity: sensor.[[printer_prefix]]_printer_state
+            state: printing
+        cards:
+          # ETA
+          - type: custom:mushroom-template-card
+            entity: sensor.[[printer_prefix]]_print_eta
+            primary: ETA
+            secondary: '{{ states(entity) }}'
+            icon: mdi:timer
+            icon_color: >-
+              {{ black if
+              is_state('sensor.[[printer_prefix]]_printer_state',
+              'printing') else 'disabled' }}
+          # Duration    
+          - type: custom:mushroom-template-card
+            entity: sensor.[[printer_prefix]]_print_duration
+            primary: Durée
+            secondary: >-
+              {{ states(entity) '/'
+              states('sensor.[[printer_prefix]]_print_projected_total_duration'
+              }}
+            icon: mdi:timelapse
+            icon_color: >-
+              {{ black if
+              is_state('sensor.[[printer_prefix]]_printer_state',
+              'printing') else 'disabled' }}
+          # Layers    
+          - type: custom:mushroom-template-card
+            entity: sensor.[[printer_prefix]]_current_layer
+            primary: Layers
+            secondary: >-
+              {{ state(entity) '/'
+              state('sensor.[[printer_prefix]]_total_layer') }}
+            icon: mdi:layers-triple
+            icon_color: >-
+              {{ black if
+              is_state('sensor.[[printer_prefix]]_printer_state',
+              'printing') else 'disabled' }}
+      # Températures 1        
+      - type: horizontal-stack
+        cards:
+          # Bed 
+          - type: custom:mushroom-template-card
+            entity: number.[[printer_prefix]]_bed_target
+            primary: >-
+              {{ states('sensor.[[printer_prefix]]_bed_temperature') |
+              float(0) | round(1) }} °C
+            secondary: '{{ states(entity) | float(0) | round(1) }} °C'
+            icon: mdi:radiator
+            icon_color: >-
+              {% set v =
+              states('sensor.[[printer_prefix]]_bed_temperature') |
+              float(0) | default(0) %} {% if v < 20.0 %}
+                blue 
+              {% elif v < 50.0 %}
+                green
+              {% elif v < 100.0 %}
+                orange
+              {% else %}
+                red
+              {% endif %} 
+            tap_action:
+              action: more-info
+           # Extruder   
+          - type: custom:mushroom-template-card
+            entity: number.[[printer_prefix]]_extruder_target
+            primary: >-
+              {{
+              states('sensor.[[printer_prefix]]_extruder_temperature')
+              | float(0) | round(1) }} °C
+            secondary: '{{ states(entity) | float(0) | round(1) }} °C'
+            icon: mdi:printer-3d-nozzle
+            icon_color: >-
+              {% set v =
+              states('sensor.[[printer_prefix]]_extruder_temperature')
+              | float(0) | default(0) %} {% if v < 20.0 %}
+                blue 
+              {% elif v < 70.0 %}
+                green
+              {% elif v < 150.0 %}
+                orange
+              {% else %}
+                red
+              {% endif %} 
+            tap_action:
+              action: more-info
+          # Enclosure
+          - type: custom:mushroom-template-card
+            entity: number.[[printer_prefix]]_[[enclosure_temp_name]]
+            primary: >-
+              {{ states('sensor.[[printer_prefix]]_[[enclosure_temp_name]]') |
+              float(0) | round(1) }} °C
+            icon: mdi:home-thermometer
+            tap_action:
+              action: none
+            color: >-
+              {% set v =
+              states('sensor.[[printer_prefix]]_[[enclosure_temp_name]]') |
+              float(0) | default(0) %} {% if v < 20.0 %}
+                blue 
+              {% elif v < 30.0 %}
+                green
+              {% elif v < 40.0 %}
+                orange
+              {% else %}
+                red
+              {% endif %}
+            features_position: bottom
+      # Temperature #2 probablement à modifier      
+      - type: horizontal-stack
+        cards:
+          # mcu can temp
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[printer_prefix]]_[[mcu_can_temp]]
+                state_not: "unknown"          
+            entity: sensor.[[printer_prefix]]_[[mcu_can_temp]]
+            primary: >-
+              {{ states(entity) |
+              float(0) | round(1) }} °C
+            secondary: CAN
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 30px;
+                  --mdc-icon-size: 24px;
+                  margin-left: -10px !important;
+                  margin-bottom: 0px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-left: -8px !important;
+                  margin-right: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            icon: mdi:chip
+            tap_action:
+              action: none
+            color: >-
+              {% set v = states(entity) | float(0) | default(0) %} {% if v <
+              20.0 %}
+                blue 
+              {% elif v < 50.0 %}
+                green
+              {% elif v < 60.0 %}
+                orange
+              {% else %}
+                red
+              {% endif %} 
+            features_position: bottom
+            multiline_secondary: false
+          # mcu pi temp
+          - type: custom:mushroom-template-card
+            entity: sensor.[[printer_prefix]]_[[mcu_pi_temp]]
+            primary: >-
+              {{ states(entity) |
+              float(0) | round(1) }}  °C
+            secondary: PI
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 32px;
+                  --mdc-icon-size: 24px;
+                  margin-left: -10px !important;
+                  margin-bottom: 0px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-left: -8px !important;
+                  margin-right: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            icon: mdi:raspberry-pi
+            icon_color: >-
+              {% set v = states(entity) | float(0) | default(0) %} {% if v <
+              20.0 %}
+                blue 
+              {% elif v < 50.0 %}
+                green
+              {% elif v < 60.0 %}
+                orange
+              {% else %}
+                red
+              {% endif %} 
+            tap_action:
+              action: none
+          # main mcu temp    
+          - type: custom:mushroom-template-card
+            entity: sensor.[[printer_prefix]]_[[mcu_temp]]
+            primary: >-
+              {{ states(entity) |
+              float(0) | round(1) }} °C
+            secondary: Mcu
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 32px;
+                  --mdc-icon-size: 24px;
+                  margin-left: -10px !important;  
+                  margin-bottom: 0px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-left: -8px !important;
+                  margin-right: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            icon: mdi:cpu-64-bit
+            icon_color: >-
+              {% set v = states(entity) | float(0) | default(0) %} {% if v <
+              20.0 %}
+                blue 
+              {% elif v < 50.0 %}
+                green
+              {% elif v < 60.0 %}
+                orange
+              {% else %}
+                red
+              {% endif %} 
+            tap_action:
+              action: none
+          # screen mcu temp    
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[printer_prefix]]_[[screen_temp]]
+                state_not: "unknown"                    
+            entity: sensor.[[printer_prefix]]_[[screen_temp]]
+            primary: >-
+              {{ states(entity) |
+              float(0) | round(1) }} °C
+            secondary: Screen
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 32px;
+                  --mdc-icon-size: 24px;
+                  margin-left: -10px !important;  
+                  margin-bottom: 0px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-left: -8px !important;
+                  margin-right: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            icon: mdi:monitor
+            icon_color: >-
+              {% set v = states(entity) | float(0) | default(0) %} {% if v <
+              20.0 %}
+                blue 
+              {% elif v < 50.0 %}
+                green
+              {% elif v < 60.0 %}
+                orange
+              {% else %}
+                red
+              {% endif %} 
+            tap_action:
+              action: none    
+          # head environmental temp    
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[printer_prefix]]_[[head_temp]]
+                state_not: "unknown"          
+            entity: sensor.[[printer_prefix]]_[[head_temp]]
+            primary: >-
+              {{ states(entity) |
+              float(0) | round(1) }} °C
+            secondary: Head
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 32px;
+                  --mdc-icon-size: 24px;
+                  margin-left: -10px !important;
+                  margin-bottom: 0px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-left: -8px !important;
+                  margin-right: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            icon: mdi:printer-3d-nozzle-heat-outline
+            icon_color: >-
+              {% set v = states(entity) | float(0) | default(0) %} {% if v <
+              20.0 %}
+                blue 
+              {% elif v < 50.0 %}
+                green
+              {% elif v < 60.0 %}
+                orange
+              {% else %}
+                red
+              {% endif %} 
+            tap_action:
+              action: none
+      # Panneau Ventilation        
+      - type: horizontal-stack 
+        cards:
+          # nevermore
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[printer_prefix]]_[[nevermore_fan]]
+                state_not: "unknown"
+            entity: sensor.[[printer_prefix]]_[[nevermore_fan]]
+            primary: '{{ states(entity) }} %'
+            secondary: Nevermore
+            icon: mdi:fan
+            tap_action:
+              action: none
+            icon_color: >-
+              {% set p =
+              states('sensor.[[printer_prefix]]_printer_state') %}  
+              {% set v = states(entity) | float(0) | default(0) %}  {% if v < 10
+              %} 
+                {% if p == 'printing' %} 
+                  red
+                {% else %} 
+                  gray 
+                {% endif %}  
+              {% elif v < 20 %} 
+                orange 
+              {% else %} 
+                green 
+              {% endif %}
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 30px;
+                  --mdc-icon-size: 24px;
+                  margin-left: -10px !important;
+                  margin-bottom: 0px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-left: -8px !important;
+                  margin-right: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            features_position: bottom
+            multiline_secondary: true
+          # can fan  
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[printer_prefix]]_[[can_fan]]
+                state_not: "unknown"
+            entity: sensor.[[printer_prefix]]_[[can_fan]]
+            primary: '{{ states(entity) }} %'
+            secondary: Can
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 30px;
+                  --mdc-icon-size: 24px;
+                  margin-left: -10px !important;
+                  margin-bottom: 0px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-left: -8px !important;
+                  margin-right: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            icon: mdi:fan
+            tap_action:
+              action: none
+            icon_color: >-
+              {% set p =
+              states('sensor.[[printer_prefix]]_printer_state') %}  
+              {% set v = states(entity) | float(0) | default(0) %}  {% if v < 10
+              %} 
+                {% if p == 'printing' %} 
+                  red
+                {% else %} 
+                  gray 
+                {% endif %}  
+              {% elif v < 20 %} 
+                orange 
+              {% else %} 
+                green 
+              {% endif %}
+            features_position: bottom
+            multiline_secondary: false
+          # Controler fan  
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: sensor.[[printer_prefix]]_[[controler_fan]]
+                state_not: "unknown"
+            entity: sensor.[[printer_prefix]]_[[controler_fan]]
+            primary: '{{ states(entity) }} %'
+            secondary: Controler
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 30px;
+                  --mdc-icon-size: 24px;
+                  margin-left: -10px !important;
+                  margin-bottom: 0px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-left: -8px !important;
+                  margin-right: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            icon: mdi:fan
+            tap_action:
+              action: none
+            icon_color: >-
+              {% set p =
+              states('sensor.[[printer_prefix]]_printer_state') %}  
+              {% set v = states(entity) | float(0) | default(0) %}  {% if v < 10
+              %} 
+                {% if p == 'printing' %} 
+                  red
+                {% else %} 
+                  gray 
+                {% endif %}  
+              {% elif v < 20 %} 
+                orange 
+              {% else %} 
+                green 
+              {% endif %}
+            features_position: bottom
+            multiline_secondary: false
+          # HotEnd Fan  
+          - type: custom:mushroom-template-card
+            entity: sensor.[[printer_prefix]]_hotend_fan
+            primary: '{{ states(entity) }} %'
+            secondary: HotEnd
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 30px;
+                  --mdc-icon-size: 24px;
+                  margin-left: -10px !important;
+                  margin-bottom: 0px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-left: -8px !important;
+                  margin-right: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            icon: mdi:fan
+            tap_action:
+              action: none
+            icon_color: >-
+              {% set p =
+              states('sensor.[[printer_prefix]]_printer_state') %}  
+              {% set v = states(entity) | float(0) | default(0) %}  {% if v < 10
+              %} 
+                {% if p == 'printing' %} 
+                  red
+                {% else %} 
+                  gray 
+                {% endif %}  
+              {% elif v < 20 %} 
+                orange 
+              {% else %} 
+                green 
+              {% endif %}
+            features_position: bottom
+            multiline_secondary: true
+      # fan restants et leds
+      - type: horizontal-stack
+        cards:
+          # part fan fan  
+          - type: custom:mushroom-template-card
+            entity: number.[[printer_prefix]]_fan_speed
+            primary: '{{ states(''sensor.[[printer_prefix]]_fan_speed'') }} %'
+            secondary: Part Fan
+            card_mod:
+              style: |
+                ha-card {
+                  padding: 0px 0px !important;
+                }
+                ha-tile-icon {
+                  --tile-icon-size: 30px;
+                  --mdc-icon-size: 24px;
+                  margin-top: 0px !important;
+                  margin-bottom: 0px !important;
+                  margin-left: -10px !important;
+                  margin-bottom: 0px !important;
+                }
+                ha-tile-info, mushroom-state-info {
+                  margin-left: -8px !important;
+                  margin-bottom: 0px !important;
+                  margin-top: -10px !important;
+                  margin-bottom: -10px !important;
+                  padding: 0px !important;
+                  line-height: 1.1 !important;
+                }
+            icon: mdi:fan
+            tap_action:
+              action: none
+            color: >-
+              icon_color: >- {% set p =
+              states('sensor.[[printer_prefix]]_printer_state') %}  
+              {% set v = states(entity) | float(0) | default(0) %}  {% if v < 10
+              %} 
+                {% if p == 'printing' %} 
+                  red
+                {% else %} 
+                  gray 
+                {% endif %}  
+              {% elif v < 20 %} 
+                orange 
+              {% else %} 
+                green 
+              {% endif %}
+            features_position: bottom
+            multiline_secondary: true
+          # neopixel enclosure  
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: light.[[printer_prefix]]_[[neopixel_enclosure]]
+                state_not: "unknown"
+            entity: light.[[printer_prefix]]_[[neopixel_enclosure]]
+            primary: '{{ states(entity) }}'
+            secondary: Enclosure
+            icon: mdi:led-on
+            color: >-
+              {% set v = states(entity) %} {% if v == 'on' %} yellow {% else %}
+              gray {% endif %}
+            vertical: false
+            features_position: bottom
+            card_mod:
+              style:
+                ha-tile-icon$: |
+                  .container::before {
+                    background-color: transparent !important;
+                    opacity: 0 !important;
+                  } 
+                .: |
+                  ha-card {
+                    padding: 0px 0px !important;
+                  }
+                  ha-tile-icon {
+                    margin-top: 0px !important;
+                    margin-bottom: 0px !important;
+                    margin-left: -10px !important;
+                    margin-bottom: 0px !important;
+                  }  
+                  ha-tile-info, mushroom-state-info {
+                    margin-left: -8px !important;
+                    margin-bottom: 0px !important;
+                    margin-top: -10px !important;
+                    margin-bottom: -10px !important;
+                  }
+          # neopixel ecran          
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: light.[[printer_prefix]]_[[neopixel_screen]]
+                state_not: "unknown"
+            entity: light.[[printer_prefix]]_[[neopixel_screen]]
+            icon: mdi:monitor
+            primary: '{{ states(entity) }}'
+            secondary: Screen
+            color: >-
+              {% set v = states(entity) %} {% if v == 'on' %} yellow {% else %}
+              gray {% endif %}
+            vertical: false
+            features_position: bottom
+            card_mod:
+              style:
+                ha-tile-icon$: |
+                  .container::before {
+                    background-color: transparent !important;
+                    opacity: 0 !important;
+                  } 
+                .: |
+                  ha-card {
+                    padding: 0px 0px !important;
+                  }
+                  ha-tile-icon {
+                    --tile-icon-size: 30px;
+                    --mdc-icon-size: 24px;
+                    margin-left: -10px !important;
+                    margin-bottom: 0px !important;
+                    margin-top: -5px !important;
+                    margin-bottom: -5px !important;
+                  }  
+                  ha-tile-info, mushroom-state-info {
+                    margin-left: -8px !important;
+                    margin-bottom: 0px !important;
+                    margin-top: -10px !important;
+                    margin-bottom: -10px !important;
+                    padding: 0px !important;
+                    line-height: 1.1 !important;
+                  }
+          # neopixel toolhead          
+          - type: custom:mushroom-template-card
+            visibility:
+              - condition: state
+                entity: light.[[printer_prefix]]_[[neopixel_toolhead]]
+                state_not: "unknown"
+            entity: light.[[printer_prefix]]_[[neopixel_toolhead]]
+            primary: '{{ states(entity) }}'
+            secondary: Head
+            icon: mdi:tooltip
+            color: >-
+              {% set v = states(entity) %} {% if v == 'on' %} yellow {% else %}
+              gray {% endif %}
+            vertical: false
+            features_position: bottom
+            card_mod:
+              style:
+                ha-tile-icon$: |
+                  .container::before {
+                    background-color: transparent !important;
+                    opacity: 0 !important;
+                  } 
+                .: |
+                  ha-card {
+                    padding: 0px 0px !important;
+                  }
+                  ha-tile-icon {
+                    --tile-icon-size: 30px;
+                    --mdc-icon-size: 24px;
+                    margin-left: -10px !important;
+                    margin-bottom: 0px !important;
+                    margin-top: -7px !important;
+                    margin-bottom: -5px !important;
+                  }  
+                  ha-tile-info, mushroom-state-info {
+                    margin-left: -8px !important;
+                    margin-bottom: 0px !important;
+                    margin-top: -10px !important;
+                    margin-bottom: -10px !important;
+                    padding: 0px !important;
+                    line-height: 1.1 !important;
+                  }
+    dense_section_placement: false
+    max_columns: 5

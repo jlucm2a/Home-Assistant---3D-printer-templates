@@ -1,0 +1,28 @@
+alias: Préchauffage Imprimante 3D Moonraker
+fields:
+  printer:
+    name: Imprimante
+    description: Préfixe de l'entité (ex. voron_24)
+    required: true
+    example: imprimante_3d
+  nozzle_temp:
+    name: Température buse
+    default: 0
+  bed_temp:
+    name: Température plateau
+    default: 0
+sequence:
+  - variables:
+      is_heating: >-
+        {{ states('number.' ~ printer ~ '_bed_target') | float(0) > 0 or 
+        states('number.' ~ printer ~ '_extruder_target') | float(0) > 0 }}
+  - action: number.set_value
+    target:
+      entity_id: number.{{ printer }}_extruder_target
+    data:
+      value: '{{ 0 if is_heating else (nozzle_temp | float(0)) }}'
+  - action: number.set_value
+    target:
+      entity_id: number.{{ printer }}_bed_target
+    data:
+      value: '{{ 0 if is_heating else (bed_temp | float(0)) }}'
