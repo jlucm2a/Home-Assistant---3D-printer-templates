@@ -21,4 +21,6 @@ Home Assistant streamline 3D printer templates
 
   screenshots
   
-  ![voron2.4nevermore](/images/voron24nm.png")
+  ![voron2.4nevermore](images/voron24nm.png)
+
+  ![voron2.4nevermore](images/vorontrident.png)
