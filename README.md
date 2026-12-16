@@ -21,4 +21,4 @@ Home Assistant streamline 3D printer templates
 
   screenshots
 
-  <img width="510" height="810" alt="image" src="[https://github.com/user-attachments/assets/dc835e6c-0250-478f-ab13-8dcd7fba6661](https://github.com/jlucm2a/Home-Assistant---3D-printer-templates/images/voron24nm.jpg)" />
+  <img width="510" height="810" alt="image" src="https://github.com/jlucm2a/Home-Assistant---3D-printer-templates/images/voron24nm.jpg" />
